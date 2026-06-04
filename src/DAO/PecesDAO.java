@@ -19,36 +19,33 @@ public class PecesDAO {
 	}
 
 	public ArrayList<Pez> mostrarPeces() throws SQLException {
-
-		String sql = "SELECT P.id, P.nombre_comun, E.nombre_cientifico, R.ph, P.precio, P.stock FROM Pez P JOIN Especie E ON P.id_especie = E.id JOIN Requerimientos R ON E.id = R.id_especie";
-
+		Connection conexion = ConectorBD.getConexion(); // conexión fresca aquí
+		String sql = "SELECT P.id, P.nombre_comun, P.imagen, P.precio, P.stock, E.id AS idEspecie, E.nombre_cientifico, R.ph FROM Pez P JOIN Especie E ON P.id_especie = E.id JOIN Requerimientos R ON E.id = R.id_especie";
 		PreparedStatement ps = conexion.prepareStatement(sql);
 		ResultSet rs = ps.executeQuery();
-
 		ArrayList<Pez> lista = new ArrayList<>();
 		while (rs.next()) {
-			
 			Pez p = new Pez();
-			
 			p.setId(rs.getInt("id"));
 			p.setNombreComun(rs.getString("nombre_comun"));
 			p.setPrecio(rs.getDouble("precio"));
 			p.setStock(rs.getInt("stock"));
-
+			p.setImagen(rs.getString("imagen"));
 			Especie e = new Especie();
-			
 			e.setNombreCientifico(rs.getString("nombre_cientifico"));
 			e.setPh(rs.getDouble("ph"));
-
+			e.setId(rs.getInt("idEspecie"));
 			p.setEspecie(e);
 			lista.add(p);
 		}
+		conexion.close();
+		rs.close();
+		ps.close();
 		return lista;
-
 	}
 
 	public ArrayList<Pez> buscarPezPorNombre(String nombreBusqueda) throws SQLException {
-
+		Connection conexion = ConectorBD.getConexion();
 		String sql = "SELECT P.id, P.nombre_comun, E.nombre_cientifico, P.precio,E.temperamento FROM Pez P JOIN Especie E ON P.id_especie = E.id WHERE P.nombre_comun LIKE ?";
 
 		PreparedStatement ps = conexion.prepareStatement(sql);
@@ -69,36 +66,84 @@ public class PecesDAO {
 			p.setEspecie(e);
 			listaPeces.add(p);
 		}
+		conexion.close();
+		rs.close();
+		ps.close();
 		return listaPeces;
 
 	}
 
-	public ArrayList<Pez> buscarPezPorPrecio(double precio) throws SQLException {
+	public ArrayList<Pez> mostrarPecesPaginados(String busqueda, int offset) throws SQLException {
+		Connection conexion = ConectorBD.getConexion();
+		String sql = "SELECT P.id, P.nombre_comun, P.imagen, P.precio, P.stock, E.nombre_cientifico "
+				+ "FROM Pez P JOIN Especie E ON P.id_especie = E.id " + "WHERE P.nombre_comun LIKE ? LIMIT 6 OFFSET ?";
+		PreparedStatement ps = conexion.prepareStatement(sql);
+		ps.setString(1, "%" + busqueda + "%");
+		ps.setInt(2, offset);
+		ResultSet rs = ps.executeQuery();
+		ArrayList<Pez> lista = new ArrayList<>();
+		while (rs.next()) {
+			Pez p = new Pez();
+			p.setId(rs.getInt("id"));
+			p.setNombreComun(rs.getString("nombre_comun"));
+			p.setPrecio(rs.getDouble("precio"));
+			p.setStock(rs.getInt("stock"));
+			p.setImagen(rs.getString("imagen"));
+			Especie e = new Especie();
+			e.setNombreCientifico(rs.getString("nombre_cientifico"));
+			p.setEspecie(e);
+			lista.add(p);
+		}
+		conexion.close();
+		rs.close();
+		ps.close();
+		return lista;
+	}
 
+	public int contarPeces(String busqueda) throws SQLException {
+		Connection conexion = ConectorBD.getConexion();
+		String sql = "SELECT COUNT(*) FROM Pez P WHERE P.nombre_comun LIKE ?";
+		PreparedStatement ps = conexion.prepareStatement(sql);
+		ps.setString(1, "%" + busqueda + "%");
+		ResultSet rs = ps.executeQuery();
+		if (rs.next()) {
+			return rs.getInt(1);
+		}
+		conexion.close();
+		rs.close();
+		ps.close();
+		return 0;
+	}
+
+	public ArrayList<Pez> buscarPezPorPrecio(double precio) throws SQLException {
+		Connection conexion = ConectorBD.getConexion();
 		String sql = "SELECT P.id, P.nombre_comun, E.nombre_cientifico, P.precio,E.temperamento FROM Pez P JOIN Especie E ON P.id_especie = E.id WHERE precio = ?";
 		PreparedStatement ps = conexion.prepareStatement(sql);
-		
+
 		ps.setDouble(1, precio);
-		
+
 		ResultSet rs = ps.executeQuery();
 
 		ArrayList<Pez> listaPeces = new ArrayList<>();
-		
+
 		while (rs.next()) {
 			Pez p = new Pez();
-			
+
 			p.setId(rs.getInt("id"));
 			p.setNombreComun(rs.getString("nombre_comun"));
 			p.setPrecio(rs.getDouble("precio"));
 
 			Especie e = new Especie();
-			
+
 			e.setNombreCientifico(rs.getString("nombre_cientifico"));
 			e.setTemperamento(rs.getString("temperamento"));
 
 			p.setEspecie(e);
 			listaPeces.add(p);
 		}
+		conexion.close();
+		rs.close();
+		ps.close();
 		return listaPeces;
 
 	}
@@ -137,6 +182,14 @@ public class PecesDAO {
 		psPez.setInt(4, idEspecieGenerado);
 
 		int filasPez = psPez.executeUpdate();
+		
+		String sqlReq = "INSERT INTO Requerimientos (id_especie, ph, temperatura) VALUES (?, ?, ?)";
+		PreparedStatement psReq = con.prepareStatement(sqlReq);
+		psReq.setInt(1, idEspecieGenerado);
+		psReq.setDouble(2, pez.getEspecie().getPh());
+		psReq.setString(3, pez.getEspecie().getTemperatura());
+		psReq.executeUpdate();
+		psReq.close();
 
 		con.commit();
 
@@ -165,8 +218,8 @@ public class PecesDAO {
 		ps.setInt(5, pez.getId());
 
 		int filasPez = ps.executeUpdate();
+
 		
-		con.commit();
 		ps.close();
 		con.close();
 
@@ -180,9 +233,9 @@ public class PecesDAO {
 
 		ps.setInt(1, idPez);
 		int filas = ps.executeUpdate();
-		
+
 		ps.close();
-		
+
 		return filas > 0;
 	}
 }

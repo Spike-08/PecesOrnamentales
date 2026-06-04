@@ -23,6 +23,14 @@ public class Especie {
 		this.temperatura = temperatura;
 	}
 
+	public Especie(String nombreCientifico, String familia, String dieta, String temperamento) {
+		super();
+		this.nombreCientifico = nombreCientifico;
+		this.familia = familia;
+		this.dieta = dieta;
+		this.temperamento = temperamento;
+	}
+
 	public int getId() {
 		return id;
 	}

@@ -51,12 +51,10 @@ public class ProveedorDAO {
 	}
 
 	public boolean borrarProveedor(int id) throws SQLException {
-		String sql = "DELETE Proveedor WHERE id = ?";
-		PreparedStatement ps = ConectorBD.getConexion().prepareStatement(sql);
-
-		ps.setInt(1, id);
-
-		int filas = ps.executeUpdate();
-		return filas > 0;
+	    String sql = "DELETE FROM Proveedor WHERE id = ?";
+	    PreparedStatement ps = ConectorBD.getConexion().prepareStatement(sql);
+	    ps.setInt(1, id);
+	    int filas = ps.executeUpdate();
+	    return filas > 0;
 	}
 }

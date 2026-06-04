@@ -31,7 +31,7 @@ public class ClientesDAO {
 			nuevoID = rs.getInt(1);
 		}
 
-		String sqlC = "INSERT INTO CLIENTE (id_usuario, direccion, telefono) VALUES (?, ?, ?)";
+		String sqlC = "INSERT INTO Cliente (id_usuario, direccion_predeterminada, telefono) VALUES (?, ?, ?)";
 		PreparedStatement psC = con.prepareStatement(sqlC);
 		psC.setInt(1, nuevoID);
 		psC.setString(2, c.getDireccion());

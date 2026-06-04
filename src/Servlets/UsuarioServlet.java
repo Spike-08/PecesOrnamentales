@@ -1,7 +1,6 @@
 package Servlets;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 import DAO.UsuariosDAO;
 import Model.Cliente;
@@ -14,35 +13,35 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebServlet("/iniciarSesion")
+@WebServlet("/UsuarioServlet")
 public class UsuarioServlet extends HttpServlet {
-	
-	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+	private static final long serialVersionUID = 1L;
+
+    @Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
 
 		String email = request.getParameter("email");
 		String contrasena = request.getParameter("password");
 
+		System.out.println("Intentando login con email: " + email); // Para debug
+
 		UsuariosDAO ud = new UsuariosDAO();
-		try {
+		Usuario u = ud.login(email, contrasena);
 
-			Usuario u = ud.login(email, contrasena);
+		if (u != null) {
+		    System.out.println("Usuario encontrado, tipo: " + u.getClass().getSimpleName()); // Para debug
+		    HttpSession inicioSesion = request.getSession();
+		    inicioSesion.setAttribute("usuario", u);
 
-			if (u != null) { // Primero verificamos si encontró a alguien
-				HttpSession inicioSesion = request.getSession();
-				inicioSesion.setAttribute("usuario", u);
-				if (u instanceof Empleado) {
-					response.sendRedirect("paginaAdmin.jsp");
-					// Es un trabajador
-				} else if (u instanceof Cliente) {
-					response.sendRedirect("paginaPrincipal.jsp");
-					// Es un cliente
-				}
-			} else {
-				response.sendRedirect("login.jsp?error=1");
-			}
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		    if (u instanceof Empleado) {
+		        response.sendRedirect("AdministracionAdmin.jsp"); 
+		    } else if (u instanceof Cliente) {
+		        response.sendRedirect("index.jsp");
+		    }
+		} else {
+		    System.out.println("Usuario no encontrado, redirigiendo a IniciarSesion.jsp?error=1"); // Para debug
+		    // CORREGIDO: Usando el nombre exacto de tu archivo
+		    response.sendRedirect("IniciarSesion.jsp?error=1");
 		}
 	}
 }

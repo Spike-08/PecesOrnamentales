@@ -6,6 +6,7 @@ public class DetalleVenta {
 	private Pez pez; // Asociamos el objeto Pez completo
 	private int cantidad;
 	private double precioUnitario; // El precio en el momento de la compra
+	private Producto producto;
 
 	public DetalleVenta() {
 		super();
@@ -58,6 +59,14 @@ public class DetalleVenta {
 
 	public void setPrecioUnitario(double precioUnitario) {
 		this.precioUnitario = precioUnitario;
+	}
+
+	public Producto getProducto() {
+		return producto;
+	}
+
+	public void setProducto(Producto producto) {
+		this.producto = producto;
 	}
 
 }

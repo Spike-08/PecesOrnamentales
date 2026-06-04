@@ -8,7 +8,14 @@ public class ConectorBD {
 	private static Connection conexion;
 
 	public static Connection getConexion() {
-		return conexion;
+	    try {
+	        if (conexion == null || conexion.isClosed()) {
+	            conectar();
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    }
+	    return conexion;
 	}
 
 	public static void setConexion(Connection conexion) {

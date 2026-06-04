@@ -5,17 +5,26 @@ public class Producto {
 	private String nombre;
 	private int stock;
 	private double precio;
+	private String imagen;
 
 	public Producto() {
 		super();
 	}
 
-	public Producto(int id, String nombre, int stock, double precio) {
+	public Producto(int id, String nombre, int stock, double precio, String imagen) {
 		super();
 		this.id = id;
 		this.nombre = nombre;
 		this.stock = stock;
 		this.precio = precio;
+		this.imagen = imagen;
+	}
+
+	public Producto(String nombre, double precio, int stock, String imagen) {
+		this.nombre = nombre;
+		this.stock = stock;
+		this.precio = precio;
+		this.imagen = imagen;
 	}
 
 	public int getId() {
@@ -50,4 +59,11 @@ public class Producto {
 		this.precio = precio;
 	}
 
+	public String getImagen() {
+		return imagen;
+	}
+
+	public void setImagen(String imagen) {
+		this.imagen = imagen;
+	}
 }

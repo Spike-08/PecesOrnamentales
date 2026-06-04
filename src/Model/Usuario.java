@@ -12,6 +12,17 @@ public class Usuario {
 		super();
 	}
 
+	
+	public Usuario(String nombre, String apellido, String email, String contrasena, String rol) {
+		super();
+		this.nombre = nombre;
+		this.apellido = apellido;
+		this.email = email;
+		this.contrasena = contrasena;
+		this.rol = rol;
+	}
+
+
 	public Usuario(int id, String nombre, String apellido, String email, String contrasena, String rol) {
 		super();
 		this.id = id;

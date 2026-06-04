@@ -15,6 +15,13 @@ public class Proveedor {
 		this.nombre = nombre;
 		this.contacto = contacto;
 	}
+	
+
+	public Proveedor(String nombre, String contacto) {
+		super();
+		this.nombre = nombre;
+		this.contacto = contacto;
+	}
 
 	public int getId() {
 		return id;

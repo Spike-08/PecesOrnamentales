@@ -8,8 +8,7 @@ public class Pez {
 	private String nombreComun;
 	private double precio;
 	private int stock;
-	
-	
+	private String imagen;
 
 	public Pez() {
 		super();
@@ -22,6 +21,16 @@ public class Pez {
 		this.nombreComun = nombreComun;
 		this.precio = precio;
 		this.stock = stock;
+	}
+	
+
+	public Pez(Especie especie, String nombreComun, double precio, int stock, String imagen) {
+		super();
+		this.especie = especie;
+		this.nombreComun = nombreComun;
+		this.precio = precio;
+		this.stock = stock;
+		this.imagen = imagen;
 	}
 
 	public int getId() {
@@ -64,4 +73,11 @@ public class Pez {
 		this.stock = stock;
 	}
 
+	public String getImagen() {
+		return imagen;
+	}
+
+	public void setImagen(String imagen) {
+		this.imagen = imagen;
+	}
 }

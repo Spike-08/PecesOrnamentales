@@ -15,6 +15,14 @@ public class Cliente extends Usuario{
 		this.telefono = telefono;
 		this.direccion = direccion;
 	}
+	
+	
+	public Cliente(String nombre, String apellido, String email, String contrasena, String rol, String telefono,
+			String direccion) {
+		super(nombre, apellido, email, contrasena, rol);
+		this.telefono = telefono;
+		this.direccion = direccion;
+	}
 	public String getTelefono() {
 		return telefono;
 	}
